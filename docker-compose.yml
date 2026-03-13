@@ -1,0 +1,39 @@
+version: '3.8'
+
+x-airflow-common: &airflow-common
+  build: .
+  environment:
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
+    AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+  volumes:
+  - ./dags:/opt/airflow/dags
+  - ./data:/opt/airflow/data
+  - ./extractors:/opt/airflow/extractors
+  - ./transformers:/opt/airflow/transformers
+  - ./loaders:/opt/airflow/loaders
+  - ./config:/opt/airflow/config
+  depends_on:
+    - postgres
+
+services:
+  postgres:
+    image: postgres:13
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+
+  airflow-init:
+    <<: *airflow-common
+    command: db init
+
+  webserver:
+    <<: *airflow-common
+    command: webserver
+    ports:
+      - "8081:8080"
+
+  scheduler:
+    <<: *airflow-common
+    command: scheduler

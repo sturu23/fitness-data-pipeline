@@ -1,0 +1,13 @@
+touch ~/fitness-pipeline/.gitignore
+```
+
+შიგნით დაწერე:
+```
+venv/
+__pycache__/
+*.pyc
+.env
+data/output/
+data/*.csv
+*.parquet
+.DS_Store
